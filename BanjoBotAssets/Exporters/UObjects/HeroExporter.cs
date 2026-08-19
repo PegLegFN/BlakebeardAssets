@@ -28,6 +28,7 @@ namespace BanjoBotAssets.Exporters.UObjects
         private readonly Dictionary<string, string> heroToTeamPerk = new(StringComparer.OrdinalIgnoreCase);
         protected override string Type => "Hero";
         protected override bool RequireRarity => true;
+        protected override bool UsePromotions => true;
 
         protected override bool InterestedInAsset(string name)
         {
@@ -98,6 +99,8 @@ namespace BanjoBotAssets.Exporters.UObjects
             {
                 itemData.Description = itemData.Description!.Replace("BASEs", "B.A.S.E.s");
             }
+            if (itemData.Tier == 5)
+                itemData.PromotionCosts = ConvertPromotionCosts("Hero");
 
             // hero/commander perk
             var (heroPerkTemplate, heroPerkName, heroPerkDesc, heroPerkRequirement, heroPerk) = await GetPerkAsync(hgd, "HeroPerk");

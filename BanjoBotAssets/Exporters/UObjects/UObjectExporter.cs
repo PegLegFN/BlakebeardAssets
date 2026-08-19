@@ -37,12 +37,14 @@ namespace BanjoBotAssets.Exporters.UObjects
     {
         private int numToProcess, processedSoFar;
         private readonly ConcurrentDictionary<string, byte> failedAssets = new();
-        protected Dictionary<string, FRecipe>? metaRecipeTable;
+        private Dictionary<string, FFortItemQuantityPair[]>? promotionTable;
 
+        protected Dictionary<string, FRecipe>? metaRecipeTable;
         protected abstract string Type { get; }
 
         protected virtual bool IgnoreLoadFailures => false;
         protected virtual bool RequireRarity => false;
+        protected virtual bool UsePromotions => false;
 
         protected virtual Task<bool> ExportAssetAsync(TAsset asset, TItemData itemData, Dictionary<ImageType, string> imagePaths)
         {
@@ -78,8 +80,33 @@ namespace BanjoBotAssets.Exporters.UObjects
             };
         }
 
+        protected Dictionary<string, int>[]? ConvertPromotionCosts(string rowPrefix)
+        {
+            if (promotionTable?.ContainsKey($"{rowPrefix}1") != true)
+                return null;
+            return [.. Enumerable.Range(1, 5).Select(i =>
+            {
+                if(!promotionTable.TryGetValue($"{rowPrefix}{i}", out var costs))
+                    return [];
+                return costs?.ToDictionary(
+                    p => $"{p.ItemPrimaryAssetId.PrimaryAssetType.Name.Text}:{p.ItemPrimaryAssetId.PrimaryAssetName.Text}",
+                    p => p.Quantity,
+                    StringComparer.OrdinalIgnoreCase
+                ) ?? [];
+            })];
+        }
+
+        //not ideal, but overriding InterestedInAsset would be pointless, since derived classes wouldnt try to call the base class
+        const string promotionTablePath = "FortniteGame/Plugins/GameFeatures/SaveTheWorld/Content/Items/DataTables/ItemPromotionCosts.uasset";
+
         public override async Task ExportAssetsAsync(IProgress<ExportProgress> progress, IAssetOutput output, CancellationToken cancellationToken)
         {
+            if (UsePromotions)
+            {
+                var promotionDT = await provider.LoadPackageObjectAsync<UDataTable>(provider.Files[promotionTablePath].PathWithoutExtension);
+                promotionTable = promotionDT.RowMap.ToDictionary(kvp=>kvp.Key.Text, kvp => kvp.Value.GetOrDefault<FFortItemQuantityPair[]>("PromotionCosts"));
+            }
+
             numToProcess = assetPaths.Count;
             processedSoFar = 0;
 

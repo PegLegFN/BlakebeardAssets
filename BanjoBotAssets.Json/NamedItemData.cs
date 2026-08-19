@@ -46,6 +46,7 @@ namespace BanjoBotAssets.Json
         public ItemRecipe? TierUpRecipe { get; set; }
         public ItemRecipe? RarityUpRecipe { get; set; }
         public ItemRecipe? RecycleRecipe { get; set; }
+        public Dictionary<string, int>[]? PromotionCosts { get; set; }
         public string? LevelToXPRow { get; set; }
 
         [JsonProperty(Order = OrderedPropertiesContractResolver.DefaultOrder + 2)]

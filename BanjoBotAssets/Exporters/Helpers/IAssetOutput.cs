@@ -21,6 +21,7 @@ namespace BanjoBotAssets.Exporters.Helpers
 {
     internal interface IAssetOutput
     {
+        string? GameVersion { get; }
         void AddNamedItem(string name, NamedItemData itemData);
 
         /// <summary>
@@ -59,5 +60,7 @@ namespace BanjoBotAssets.Exporters.Helpers
         void CopyTo(ExportedAssets exportedAssets, IList<ExportedRecipe> exportedRecipes, CancellationToken cancellationToken);
 
         void ApplyDisplayNameCorrections(ExportedAssets exportedAssets);
+
+        void AddMiscData(MiscData miscData);
     }
 }

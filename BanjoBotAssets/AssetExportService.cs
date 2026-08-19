@@ -62,6 +62,7 @@ namespace BanjoBotAssets
     {
         private readonly List<IExporter> exportersToRun = MakeExportersToRun(allExporters, scopeOptions);
         private readonly ConcurrentDictionary<string, byte> failedAssets = new();
+        private string? gameVersion;
 
         private static List<IExporter> MakeExportersToRun(IEnumerable<IExporter> allExporters, IOptions<ScopeOptions> scopeOptions)
         {
@@ -188,6 +189,8 @@ namespace BanjoBotAssets
             // offer them to CUE4Parse
             logger.LogInformation(Resources.Status_DecryptingGameFiles);
 
+            gameVersion = aes.Version;
+
             if (aes.MainKey != null)
             {
                 logger.LogDebug(Resources.Status_SubmittingMainKey);
@@ -288,7 +291,7 @@ namespace BanjoBotAssets
 
             // give each exporter its own output object to use,
             // we'll combine the results when the tasks all complete.
-            var allPrivateExports = new List<IAssetOutput>(exportersToRun.Select(_ => new AssetOutput()));
+            var allPrivateExports = new List<IAssetOutput>(exportersToRun.Select(_ => new AssetOutput(gameVersion)));
 
             // run the exporters!
             if (!string.IsNullOrWhiteSpace(scopeOptions.Value.Only))

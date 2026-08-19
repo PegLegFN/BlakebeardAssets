@@ -24,8 +24,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Reflection;
 
-
-await Host.CreateDefaultBuilder(args)
+#if !RELEASE
+//Console.WriteLine("type \"skip\" to skip resource extraction");
+//if (Console.ReadLine() != "skip")
+#endif
+{
+    await Host.CreateDefaultBuilder(args)
 #if DEBUG
     .UseEnvironment("Development")
 #endif
@@ -45,6 +49,27 @@ await Host.CreateDefaultBuilder(args)
         //services.AddSingleton<IExportProgressReporter, ExampleProgressReporter>();
     })
     .RunConsoleAsync(o => o.SuppressStatusMessages = true);
+}
+
+
+string pegLegDestination = Path.GetFullPath("PegLegAssets", Environment.CurrentDirectory);
+#if !RELEASE
+Console.WriteLine("type \"skip\" to skip pegleg post processing");
+pegLegDestination = @"C:\Users\Tomatech\Repositories\TomatechGames\Godot Projects\PegLegResourcePackager\PegLegResources\GameAssets";
+if (Console.ReadLine() != "skip")
+#endif
+{
+    //TODO: migrate functionality of post processor to a custom IAssetOutput implementation
+    if (!Directory.Exists(pegLegDestination))
+    {
+        if (pegLegDestination.StartsWith(@"C:\Users\Tomatech", StringComparison.OrdinalIgnoreCase))
+            return Environment.ExitCode;
+        else
+            Directory.CreateDirectory(pegLegDestination);
+    }
+    PegLegPostProcessor.PostProcessBanjoAssets(Environment.CurrentDirectory, pegLegDestination, PegLegPostProcessor.ImageMode.Move);
+}
+
 
 return Environment.ExitCode;
 

@@ -15,11 +15,14 @@
  * You should have received a copy of the GNU General Public License
  * along with BanjoBotAssets.  If not, see <http://www.gnu.org/licenses/>.
  */
+using CUE4Parse.UE4.Versions;
+
 namespace BanjoBotAssets.Config
 {
     public class GameFileOptions
     {
         public string[] GameDirectories { get; set; } = null!;
         public string ELanguage { get; set; } = null!;
+        public EGame EngineVersion { get; set; } = EGame.GAME_UE5_9;
     }
 }

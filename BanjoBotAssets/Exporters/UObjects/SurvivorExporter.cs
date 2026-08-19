@@ -25,6 +25,7 @@ namespace BanjoBotAssets.Exporters.UObjects
         protected override string Type => "Worker";
 
         protected override bool RequireRarity => true;
+        protected override bool UsePromotions => true;
 
         protected override bool InterestedInAsset(string name) =>
             name.Contains("Workers/Worker", StringComparison.OrdinalIgnoreCase) || name.Contains("Managers/Manager", StringComparison.OrdinalIgnoreCase);
@@ -54,6 +55,9 @@ namespace BanjoBotAssets.Exporters.UObjects
                     imagePaths.Add(ImageType.LargePreview, largePreviewPath);
                 }
             }
+
+            if (itemData.Tier == 5)
+                itemData.PromotionCosts = ConvertPromotionCosts("Worker");
 
             return true;
         }

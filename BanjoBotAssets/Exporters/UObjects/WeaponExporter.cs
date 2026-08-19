@@ -16,7 +16,9 @@
  * along with BanjoBotAssets.  If not, see <http://www.gnu.org/licenses/>.
  */
 using BanjoBotAssets.UExports;
+using CUE4Parse;
 using CUE4Parse.FN.Enums.FortniteGame;
+using CUE4Parse.UE4.Assets.Objects.Properties;
 using CUE4Parse.UE4.Objects.GameplayTags;
 using CUE4Parse.Utilities;
 using System.Collections.Concurrent;
@@ -81,7 +83,6 @@ namespace BanjoBotAssets.Exporters.UObjects
 
         protected override async Task<bool> ExportAssetAsync(UFortItemDefinition asset, WeaponItemData itemData, Dictionary<ImageType, string> imagePaths)
         {
-
             var (category, subType) = CategoryAndSubTypeFromTags(asset.GameplayTags);
             itemData.Category = category;
             itemData.SubType = subType;
@@ -93,6 +94,8 @@ namespace BanjoBotAssets.Exporters.UObjects
                     itemData.Tier = 0;
                 if (itemData.DisplayName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
                     itemData.Tier = 4; // damn you epic with your typos and misclicks
+                //var intTrigger = asset.GetOrDefault<sbyte>("TriggerType");
+                //itemData.TriggerType = ((EFortWeaponTriggerType)intTrigger).ToString();
                 itemData.TriggerType = asset.GetOrDefault<EFortWeaponTriggerType>("TriggerType").ToString();
             }
 
@@ -107,11 +110,13 @@ namespace BanjoBotAssets.Exporters.UObjects
             {
                 var recipe = disassembleTable?[disassembleHandle.RowName.Text];
                 if (recipe is not null)
+                {
                     itemData.DismantleResults = recipe.RecipeResults.ToDictionary(
-                            p => $"{p.ItemPrimaryAssetId.PrimaryAssetType.Name.Text}:{p.ItemPrimaryAssetId.PrimaryAssetName.Text}",
-                            p => p.Quantity,
-                            StringComparer.OrdinalIgnoreCase
-                        );
+                        p => $"{p.ItemPrimaryAssetId.PrimaryAssetType.Name.Text}:{p.ItemPrimaryAssetId.PrimaryAssetName.Text}",
+                        p => p.Quantity,
+                        StringComparer.OrdinalIgnoreCase
+                    );
+                }
             }
 
             EFortRarity rarity = asset.GetOrDefault("Rarity", EFortRarity.Uncommon);

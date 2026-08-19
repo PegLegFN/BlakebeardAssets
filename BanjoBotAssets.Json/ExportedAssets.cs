@@ -29,6 +29,7 @@ namespace BanjoBotAssets.Json
 
         public ItemRatingTables ItemRatings { get; } = new();
         public HeroStatTable HeroStats { get; set; } = new();
+        public MiscData MiscData { get; set; } = new();
 
         public SortedDictionary<string, int[]> ItemLevelsToXP { get; } = [];
         public KeyValuePair<int, int>[] HomebaseRatingMap { get; set; } = [];
@@ -62,9 +63,10 @@ namespace BanjoBotAssets.Json
             }
 
             if(other.HeroStats != null)
-            {
                 HeroStats = other.HeroStats;
-            }
+
+            if (other.MiscData != null)
+                MiscData = other.MiscData;
 
             if (other.ItemRatings != null)
             {

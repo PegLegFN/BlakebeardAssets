@@ -38,6 +38,7 @@ namespace BanjoBotAssets.Exporters.UObjects
 
         protected override string Type => "Schematic";
         protected override bool RequireRarity => true;
+        protected override bool UsePromotions => true;
 
         [GeneratedRegex("(?<!/Schematics/.*)/(?:WID_|TID_|G_|Ingredient_|AmmoData)[^/]+\\.uasset$", RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
         private static partial Regex CraftingResultNameRegex();
@@ -162,6 +163,8 @@ namespace BanjoBotAssets.Exporters.UObjects
                         itemData.Tier = 0;
                     if (itemData.DisplayName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
                         itemData.Tier = 4; // damn you epic with your typos and misclicks
+                    //var intTrigger = craftingResultItem.GetOrDefault<sbyte>("TriggerType");
+                    //itemData.TriggerType = ((EFortWeaponTriggerType)intTrigger).ToString();
                     itemData.TriggerType = craftingResultItem.GetOrDefault<EFortWeaponTriggerType>("TriggerType").ToString();
                 }
                 if (asset.Name.Contains("_ore_", StringComparison.OrdinalIgnoreCase))
@@ -193,6 +196,11 @@ namespace BanjoBotAssets.Exporters.UObjects
             {
                 itemData.Category = "Ingredient";
             }
+
+            if (itemData.Tier == 5 && (itemData.Category == "Ranged" || itemData.Category == "Melee"))
+                itemData.PromotionCosts = ConvertPromotionCosts("Weapon");
+            if (itemData.Tier == 5 && itemData.Category == "Trap")
+                itemData.PromotionCosts = ConvertPromotionCosts("Trap");
 
             EFortRarity rarity = craftingResultItem.GetOrDefaultFromDataList("Rarity", EFortRarity.Uncommon);
             itemData.Rarity = rarity.GetNameText().Text;

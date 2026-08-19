@@ -17,6 +17,7 @@
  */
 using BanjoBotAssets.Config;
 using CUE4Parse.MappingsProvider;
+using CUE4Parse.MappingsProvider.Usmap;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 using System.Runtime.InteropServices;

@@ -129,6 +129,15 @@ namespace BanjoBotAssets.Extensions
         /// <returns>The <see cref="IServiceCollection"/> so that additional calls can be chained.</returns>
         public static IServiceCollection AddGameFileProvider(this IServiceCollection services)
         {
+            services.AddOptions<GameFileOptions>()
+                .Configure<IConfiguration>((options, config) =>
+                {
+                    options.ELanguage = "";
+                    options.GameDirectories = [];
+                    options.EngineVersion = EGame.GAME_UE5_9;
+                    config.GetSection(nameof(GameFileOptions)).Bind(options);
+                });
+
             services
                 .AddSingleton<GameDirectoryProvider>()
                 .AddSingleton<LanguageProvider>()
@@ -140,6 +149,7 @@ namespace BanjoBotAssets.Extensions
                      var cache = sp.GetRequiredService<AssetCache>();
                      var logger = sp.GetRequiredService<ILogger<CachingFileProvider>>();
                      var perfOptions = sp.GetRequiredService<IOptions<PerformanceOptions>>();
+                     var gameFileOptions = sp.GetRequiredService<IOptions<GameFileOptions>>();
 
                      // set up Serilog global logger
                      Log.Logger = new LoggerConfiguration()
@@ -152,20 +162,12 @@ namespace BanjoBotAssets.Extensions
                          directory: gameDirectory,
                          searchOption: SearchOption.TopDirectoryOnly,
                          isCaseInsensitive: true,
-                         versions: new VersionContainer(EGame.GAME_UE5_6),
+                         versions: new VersionContainer(gameFileOptions.Value.EngineVersion),
                          assetLogPath: perfOptions.Value.AssetLogPath);
 
                      provider.Initialize();
                      return provider;
                  }));
-
-            services.AddOptions<GameFileOptions>()
-                .Configure<IConfiguration>((options, config) =>
-                {
-                    options.ELanguage = "";
-                    options.GameDirectories = [];
-                    config.GetSection(nameof(GameFileOptions)).Bind(options);
-                });
 
             services.AddSingleton<AssetCache>();
 

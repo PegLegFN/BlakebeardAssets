@@ -40,6 +40,9 @@ namespace BanjoBotAssets.Exporters.Helpers
 
         public static async Task<string?> GetForActiveAbilityAsync(UBlueprintGeneratedClass gameplayAbilityClass, IAssetCounter assetCounter)
         {
+            if (gameplayAbilityClass.ClassDefaultObject is null)
+                return null;
+
             var gameplayAbilityCdo = await gameplayAbilityClass.ClassDefaultObject.LoadAsync();
             assetCounter.CountAssetLoaded();
 

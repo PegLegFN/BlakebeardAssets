@@ -20,13 +20,14 @@ using System.Collections.Generic;
 
 namespace BanjoBotAssets.Exporters.Helpers
 {
-    internal sealed class AssetOutput : IAssetOutput
+    internal sealed class AssetOutput(string? gameVersion) : IAssetOutput
     {
         private HeroStatTable? heroStats;
         private Dictionary<int, int> homebaseRatingRequirements = [];
         private ItemRatingTable? defaultItemRatings, survivorItemRatings, leadSurvivorItemRatings;
         private Dictionary<string, int[]>? levelToXP;
         private Dictionary<string, AlterationSlot[]> alterationLoadouts = [];
+        private MiscData? miscData;
 
         private readonly ConcurrentDictionary<string, NamedItemData> namedItems = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<ImageType, ConcurrentDictionary<string, string>> namedItemImages = new();
@@ -42,6 +43,8 @@ namespace BanjoBotAssets.Exporters.Helpers
 
         private readonly ConcurrentDictionary<string, ConcurrentDictionary<int, XPRewardLevel>> venturesLevelRewards = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<string, SeasonPastLevelData> venturesPastLevelRewards = new(StringComparer.OrdinalIgnoreCase);
+
+        public string? GameVersion => gameVersion;
 
         private sealed record SeasonPastLevelData()
         {
@@ -158,6 +161,9 @@ namespace BanjoBotAssets.Exporters.Helpers
 
             if (heroStats != null)
                 exportedAssets.HeroStats = heroStats;
+
+            if (miscData != null)
+                exportedAssets.MiscData = miscData;
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -321,6 +327,11 @@ namespace BanjoBotAssets.Exporters.Helpers
             {
                 seasonPastLevelData.XPStepAmount = xpAmount;
             }
+        }
+
+        public void AddMiscData(MiscData miscData)
+        {
+            this.miscData = miscData;
         }
     }
 }

@@ -22,6 +22,8 @@ using CUE4Parse.FN.Structs.GA;
 using CUE4Parse.UE4.Assets.Objects.Properties;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.Utilities;
+using Org.BouncyCastle.Asn1.X509;
+using SharpGLTF.Schema2;
 using System.Data;
 
 namespace BanjoBotAssets.Exporters.UObjects
@@ -172,6 +174,10 @@ namespace BanjoBotAssets.Exporters.UObjects
             Interlocked.Increment(ref assetsLoaded);
             var ga = await gameplayAbilityPath.LoadAsync<UBlueprintGeneratedClass>(provider);
             Interlocked.Increment(ref assetsLoaded);
+
+            if (ga.ClassDefaultObject is null)
+                return;
+
             var gaCdo = await ga.ClassDefaultObject.LoadAsync();
 
             if (gaCdo == null)
@@ -179,8 +185,8 @@ namespace BanjoBotAssets.Exporters.UObjects
                 return;
             }
 
-            var abilityCosts = gaCdo.GetOrDefault<FFortAbilityCost[]>("Costs");
-            var staminaCost = abilityCosts?.SingleOrDefault(ac => ac?.CostSource == EFortAbilityCostSource.Stamina);
+            var abilityCosts = gaCdo.GetOrDefault<FInstancedStruct[]>("Costs")?.Select(f => new FFortAbilityCost(f?.NonConstStruct ?? new())).ToArray();
+            var staminaCost = abilityCosts?.FirstOrDefault(ac => ac?.CostSource == EFortAbilityCostSource.Stamina);
             namedItemData.EnergyCost ??= staminaCost?.CostValue?.GetScaledValue(logger);
 
             // load from cooldown effect
