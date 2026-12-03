@@ -160,14 +160,14 @@ namespace BanjoBotAssets.Exporters.Groups
                         var itemData = new TItemData
                         {
                             //AssetPath = provider.FixPath(Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path))),
-                            Description = GetDescription(parsed, asset, fields),
-                            DisplayName = GetDisplayName(parsed, asset, fields).Trim(),
+                            ItemDescription = GetDescription(parsed, asset, fields),
+                            ItemName = GetDisplayName(parsed, asset, fields).Trim(),
                             Name = Path.GetFileNameWithoutExtension(path),
                             SubType = fields.SubType,
                             Type = Type,
                             Rarity = GetRarity(parsed, asset, fields).GetNameText().Text,
                             Tier = parsed.Tier,
-                            IsPermanent = fields.IsPermanent,
+                            //IsPermanent = fields.IsPermanent,
                             IsInventoryLimitExempt = fields.IsInventoryLimitExempt,
                         };
 

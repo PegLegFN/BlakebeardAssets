@@ -92,7 +92,7 @@ namespace BanjoBotAssets.Exporters.UObjects
                 itemData.DisplayTier = asset.GetOrDefault<EFortDisplayTier>("DisplayTier").ToString();
                 if (itemData.DisplayTier == "Handmade")
                     itemData.Tier = 0;
-                if (itemData.DisplayName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
+                if (itemData.ItemName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
                     itemData.Tier = 4; // damn you epic with your typos and misclicks
                 //var intTrigger = asset.GetOrDefault<sbyte>("TriggerType");
                 //itemData.TriggerType = ((EFortWeaponTriggerType)intTrigger).ToString();
@@ -131,14 +131,14 @@ namespace BanjoBotAssets.Exporters.UObjects
                 itemData.RangedWeaponStats = ConvertRangedWeaponStats(rangedStats, ammoType, rarity, durabilityTable);
 
                 itemData.RawWeaponStatRow = statRow;
-                itemData.RawWeaponStats = ConvertRawWeaponStats(rangedStats);
+                itemData.RawWeaponStats = ConvertRawStats(rangedStats);
             }
             else if (meleeWeaponsTable?.TryGetValue(statRow, out var meleeStats) ?? false)
             {
                 itemData.MeleeWeaponStats = ConvertMeleeWeaponStats(meleeStats, rarity, durabilityTable);
 
                 itemData.RawWeaponStatRow = statRow;
-                itemData.RawWeaponStats = ConvertRawWeaponStats(meleeStats);
+                itemData.RawWeaponStats = ConvertRawStats(meleeStats);
             }
             else
             {
@@ -301,13 +301,42 @@ namespace BanjoBotAssets.Exporters.UObjects
             return result;
         }
 
-        public static SortedDictionary<string, float> ConvertRawWeaponStats(FStructFallback row)
+        public static SortedDictionary<string, dynamic?> ConvertRawStats(FStructFallback row, EFortRarity? rarity = null, Dictionary<string, FStructFallback>? durabilityTable = null)
         {
-            SortedDictionary<string, float> result = [];
+            SortedDictionary<string, dynamic?> result = [];
             foreach (var tag in row.Properties)
             {
-                if(tag.PropertyType.Text == "FloatProperty")
-                    result.TryAdd(tag.Name.Text, tag.Tag?.GetValue<float>() ?? 0);
+                if (tag.Name.Text== "PerWeaponHotfixes")
+                {
+                    //var hotfixes = tag.Tag?.GetValue<FStructFallback>();
+                    //foreach (var fix in hotfixes?.Properties ?? [])
+                    //{
+                    //    if (!result.ContainsKey(fix.Name.Text) && fix.Tag?.GetValue<bool>() is bool fixval)
+                    //        result.Add(fix.Name.Text, fixval);
+                    //}
+                    continue;
+                }
+                if (tag.Name.Text == "Durability" && rarity is EFortRarity realRarity)
+                {
+                    var durabilityRow = row.GetOrDefault<FName>("DurabilityRowName").Text;
+                    var duraValue = durabilityTable?[durabilityRow].GetOrDefault<int>(realRarity.GetNameText().Text);
+                    if (duraValue is not null && !result.ContainsKey(tag.Name.Text))
+                        result.Add(tag.Name.Text, (float)duraValue);
+                    continue;
+                }
+                dynamic? value = tag.PropertyType.Text switch
+                {
+                    "FloatProperty" => tag.Tag?.GetValue<float>(),
+                    "IntProperty" => tag.Tag?.GetValue<int>() is int val? (float)val : null,
+                    //"BoolProperty" => tag.Tag?.GetValue<bool>(),
+                    //"NameProperty" => tag.Tag?.GetValue<FName>().Text,
+                    //"EnumProperty" => tag.Tag?.GetValue<FName>().Text,
+                    _ => null
+                };
+                if (tag.PropertyType.Text == "NameProperty" && value is string sval && (sval.EndsWith("TableRow", StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                if (value is not null && !result.ContainsKey(tag.Name.Text))
+                    result.Add(tag.Name.Text, value);
             }
             return result;
         }

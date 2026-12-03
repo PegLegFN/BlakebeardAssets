@@ -16,6 +16,7 @@
  * along with BanjoBotAssets.  If not, see <http://www.gnu.org/licenses/>.
  */
 using Newtonsoft.Json;
+using System.Diagnostics.CodeAnalysis;
 
 namespace BanjoBotAssets.Json
 {
@@ -23,6 +24,34 @@ namespace BanjoBotAssets.Json
     public sealed class AlterationItemData : NamedItemData
     {
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public AlterationModifer[]? Modifiers { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public Dictionary<string, int>? AdditionalRespecCost { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate)]
+        public bool Legacy { get; set; }
+    }
+
+    public sealed class AlterationModifer
+    {
+        [DisallowNull]
+        public string? TargetAttribute { get; set; }
+        [DisallowNull]
+        public string? OperatorMode { get; set; }
+        public float Operand { get; set; }
+
+        [JsonIgnore]
+        public string Group => $"{TargetAttribute}-{OperatorMode}-{Operand}";
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate, NullValueHandling = NullValueHandling.Ignore)]
+        public AlterationModifierConditions[]? conditions { get; set; }
+    }
+
+    public sealed class AlterationModifierConditions
+    {
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string[]? requiredSourceTags { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string[]? requiredEnemyTags { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string[]? excludeEnemyTags { get; set; }
     }
 }

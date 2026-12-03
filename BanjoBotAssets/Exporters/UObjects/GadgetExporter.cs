@@ -36,7 +36,7 @@ namespace BanjoBotAssets.Exporters.UObjects
 
             Interlocked.Increment(ref assetsLoaded);
             var gameplayAbility = await asset.GameplayAbility.LoadAsync<UBlueprintGeneratedClass>(provider);
-            namedItemData.Description = await AbilityDescription.GetForActiveAbilityAsync(gameplayAbility, this);
+            namedItemData.ItemDescription = await AbilityDescription.GetForActiveAbilityAsync(gameplayAbility, this);
             return true;
         }
     }

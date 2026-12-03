@@ -69,7 +69,7 @@ namespace BanjoBotAssets
 
                     splitItems.TryAdd(itemType, []);
                     splitItems[itemType].TryAdd(itemKey, itemValue);
-                    Console.WriteLine($"ported \"{itemValue?["DisplayName"]?.ToString()}\" to {itemType} object");
+                    Console.WriteLine($"ported \"{itemValue?["ItemName"]?.ToString()}\" to {itemType} object");
                 }
             }
 
@@ -104,6 +104,36 @@ namespace BanjoBotAssets
                 Console.WriteLine("saved json: " + item.Key);
             }
 
+            //if(
+            //    splitItems.TryGetValue("Schematic", out var schems) && 
+            //    splitItems.TryGetValue("Weapon", out var weaps) && 
+            //    splitItems.TryGetValue("Trap", out var traps)
+            //    )
+            //{
+            //    var groupedSchems = schems.Where(kvp=> kvp.Value?["Category"]?.ToString() is string cat && (cat=="Melee" || cat=="Ranged" || cat == "Trap")).GroupBy(kvp => kvp.Value?["ItemName"]?.ToString());
+            //    Dictionary<string, JsonObject> groupResults = [];
+
+            //    static int RarityLevel(string? rarity) => rarity switch
+            //    {
+            //        "Mythic" => 6,
+            //        "Legendary" => 5,
+            //        "Epic" => 4,
+            //        "Rare" => 3,
+            //        "Uncommon" => 2,
+            //        "Common" => 1,
+            //        _ => 0
+            //    };
+            //    foreach (var item in groupedSchems)
+            //    {
+            //        var lowest = item.OrderBy(i => i.Value?["Tier"]?.GetValue<int>() ?? 0).ThenBy(i => RarityLevel(i.Value?["Rarity"]?.ToString())).FirstOrDefault().Value;
+            //        if (lowest is null)
+            //            continue;
+            //        var craftSource = lowest["Category"]!.ToString() == "Trap" ? traps : weaps;
+            //        if (!craftSource.TryGetValue(lowest["CraftingRecipe"]?["Result"]?.ToString() ?? "", out var lowestResult))
+            //            continue;
+            //    }
+            //}
+
             foreach (var item in splitNonItems)
             {
                 if (item.Key.Contains('/'))
@@ -118,7 +148,7 @@ namespace BanjoBotAssets
                 Console.WriteLine("saved json: " + item.Key);
             }
 
-            if (imageMode!=ImageMode.Ignore)
+            if (imageMode != ImageMode.Ignore)
             {
                 //Console.WriteLine("press enter to copy images");
                 //Console.ReadLine();

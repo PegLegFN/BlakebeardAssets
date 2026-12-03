@@ -295,7 +295,7 @@ namespace BanjoBotAssets.Exporters.Helpers
             {
                 if (exportedAssets.NamedItems.TryGetValue(templateId, out var item))
                 {
-                    item.DisplayName = displayName;
+                    item.ItemName = displayName;
                 }
             }
         }

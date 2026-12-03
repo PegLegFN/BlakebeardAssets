@@ -26,6 +26,13 @@ namespace BanjoBotAssets.Exporters.UObjects
             name.Contains("/Items/Tokens/", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("/STWAccolades/", StringComparison.OrdinalIgnoreCase);
 
+        static readonly string[] permittedTokenImages =
+        [
+            "receivemtxcurrency",
+            "athena_unrevealedsummerquest",
+            "accountinventorybonus"
+        ];
+
         protected override Task<bool> ExportAssetAsync(UObject asset, TokenItemData itemData, Dictionary<ImageType, string> imagePaths)
         {
             if (asset.TryGet("SoftWeeklyXPCap", out int xpCap))
@@ -34,6 +41,10 @@ namespace BanjoBotAssets.Exporters.UObjects
                 itemData.SoftCapMultiplier = capMult;
             if (asset.TryGet("WeeklyResetOffsetHours", out int offset))
                 itemData.WeeklyResetOffsetHours = offset;
+
+            //might go back on this later, but in most cases, token images are completely unneeded
+            if (!permittedTokenImages.Any(n => n.Equals(itemData.Name, StringComparison.OrdinalIgnoreCase)))
+                imagePaths.Clear();
 
             return Task.FromResult(true);
         }

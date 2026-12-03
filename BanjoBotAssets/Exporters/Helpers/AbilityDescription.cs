@@ -71,10 +71,8 @@ namespace BanjoBotAssets.Exporters.Helpers
                 assetCounter.CountAssetLoaded();
             }
 
-            if (tooltipCdo is null)
+            if (tooltipCdo?.GetOrDefault<FText>("Description")?.Text is not string tooltipText)
                 return null;
-
-            string tooltipText = tooltipCdo.GetOrDefault<FText>("Description").Text;
 
             if (abilityStats is not null)
             {

@@ -32,13 +32,13 @@ namespace BanjoBotAssets.Json
         [JsonProperty(Order = OrderedPropertiesContractResolver.DefaultOrder + 1), DisallowNull]
         public string? AssetPath { get; set; }
         [JsonProperty(Order = 3), DisallowNull]
-        public string? DisplayName { get; set; }
-        public string? Description { get; set; }
+        public string? ItemName { get; set; }
+        public string? ItemDescription { get; set; }
         [JsonProperty(Order = 4)]
         public string? SubType { get; set; }
         public string? Rarity { get; set; }
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-        public bool IsPermanent { get; set; }
+        //[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        //public bool IsPermanent { get; set; }
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool IsInventoryLimitExempt { get; set; }
         public int? Tier { get; set; }
@@ -60,10 +60,10 @@ namespace BanjoBotAssets.Json
             sb.Append(": ");
             sb.Append(Name);
 
-            if (DisplayName != null)
+            if (ItemName != null)
             {
                 sb.Append(" (");
-                sb.Append(DisplayName);
+                sb.Append(ItemName);
                 sb.Append(')');
             }
 

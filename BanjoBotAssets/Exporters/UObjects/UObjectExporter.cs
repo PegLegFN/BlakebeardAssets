@@ -193,8 +193,8 @@ namespace BanjoBotAssets.Exporters.UObjects
                         AssetPath = provider.FixPath(path),
                         Name = uobject.Name,
                         Type = Type,
-                        DisplayName = displayName.Trim(),
-                        Description = description,
+                        ItemName = displayName.Trim(),
+                        ItemDescription = description,
                         IsInventoryLimitExempt = isInventoryLimitExempt,
                     };
 
@@ -256,7 +256,7 @@ namespace BanjoBotAssets.Exporters.UObjects
                         if (recipe is not null)
                             itemData.RecycleRecipe = ConvertRecipe(recipe);
                     }
-                    itemData.IsPermanent = itemData.RecycleRecipe is null;
+                    //itemData.IsPermanent = itemData.RecycleRecipe is null;
 
                     var levelToXPHandle = uobject.GetOrDefault<FCurveTableRowHandle>("LevelToSacrificeXpHandle");
                     if (!(levelToXPHandle is null or { RowName.IsNone: true } or { CurveTable: null }))

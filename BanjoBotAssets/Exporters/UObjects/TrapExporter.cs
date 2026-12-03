@@ -102,6 +102,7 @@ namespace BanjoBotAssets.Exporters.UObjects
             {
                 EFortRarity rarity = asset.GetOrDefault("Rarity", EFortRarity.Uncommon);
                 itemData.TrapStats = ConvertTrapStats(trapStats, rarity, durabilityTable);
+                itemData.RawTrapStats = WeaponExporter.ConvertRawStats(trapStats);
             }
             else
             {

@@ -106,7 +106,7 @@ namespace BanjoBotAssets.Exporters.UObjects
                 var itemDescription = await abilityDescription.GetForPerkAbilityKitAsync(asset, this);
                 if (itemDescription is null)// wasnt a hero perk
                     return false;
-                namedItemData.Description ??= itemDescription;
+                namedItemData.ItemDescription ??= itemDescription;
                 return true;
             }
 
@@ -253,7 +253,7 @@ namespace BanjoBotAssets.Exporters.UObjects
             namedItemData.AbilityStats.Duration ??= GetStatFromTooltip(tooltipCdo, "SF_Duration");
 
             // generate tooltip text
-            namedItemData.Description ??= await AbilityDescription.GetForActiveAbilityAsync(ga, gaCdo, this, tooltipCdo, namedItemData.AbilityStats);
+            namedItemData.ItemDescription ??= await AbilityDescription.GetForActiveAbilityAsync(ga, gaCdo, this, tooltipCdo, namedItemData.AbilityStats);
         }
 
         private Dictionary<string, float>? GetStatDictionaryFromGameplayEffectCdo(UObject? modifierGeCdo)

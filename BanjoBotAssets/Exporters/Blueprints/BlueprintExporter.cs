@@ -98,8 +98,8 @@ namespace BanjoBotAssets.Exporters.Blueprints
                     var namedItemData = new NamedItemData
                     {
                         AssetPath = file.PathWithoutExtension,
-                        Description = description,
-                        DisplayName = displayName.Trim(),
+                        ItemDescription = description,
+                        ItemName = displayName.Trim(),
                         Name = bpClass.Name,
                         Type = Type,
                     };

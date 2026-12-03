@@ -95,9 +95,9 @@ namespace BanjoBotAssets.Exporters.UObjects
 
             var hgd = asset.HeroGameplayDefinition;
 
-            if (itemData.DisplayName == "MEGA B.A.S.E. Kyle")
+            if (itemData.ItemName == "MEGA B.A.S.E. Kyle")
             {
-                itemData.Description = itemData.Description!.Replace("BASEs", "B.A.S.E.s");
+                itemData.ItemDescription = itemData.ItemDescription!.Replace("BASEs", "B.A.S.E.s");
             }
             if (itemData.Tier == 5)
                 itemData.PromotionCosts = ConvertPromotionCosts("Hero");

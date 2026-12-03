@@ -16,6 +16,10 @@
  * along with BanjoBotAssets.  If not, see <http://www.gnu.org/licenses/>.
  */
 using BanjoBotAssets.UExports;
+using CUE4Parse.FN.Structs.GA;
+using CUE4Parse.UE4.Objects.Engine;
+using System.ComponentModel;
+using System.Diagnostics;
 
 namespace BanjoBotAssets.Exporters.UObjects
 {
@@ -31,7 +35,10 @@ namespace BanjoBotAssets.Exporters.UObjects
             }
 
             return name.Contains("/AID_", StringComparison.OrdinalIgnoreCase) &&
-                (name.Contains("/Alteration_v2/", StringComparison.OrdinalIgnoreCase) || name.Contains("/Defenders/", StringComparison.OrdinalIgnoreCase));
+                (
+                    name.Contains("/Alteration_v2/", StringComparison.OrdinalIgnoreCase) ||
+                    name.Contains("/Alterations/", StringComparison.OrdinalIgnoreCase)
+                );
         }
         public override async Task ExportAssetsAsync(IProgress<ExportProgress> progress, IAssetOutput output, CancellationToken cancellationToken)
         {
@@ -40,10 +47,10 @@ namespace BanjoBotAssets.Exporters.UObjects
             await base.ExportAssetsAsync(progress, output, cancellationToken);
         }
 
-        protected override Task<bool> ExportAssetAsync(UFortItemDefinition asset, AlterationItemData itemData, Dictionary<ImageType, string> imagePaths)
+        protected override async Task<bool> ExportAssetAsync(UFortItemDefinition asset, AlterationItemData itemData, Dictionary<ImageType, string> imagePaths)
         {
-            itemData.DisplayName = asset.ItemDescription?.Text ?? $"<Alteration:{asset.Name}>";
-            itemData.Description = null;
+            itemData.ItemName = asset.ItemDescription?.Text ?? $"<Alteration:{asset.Name}>";
+            itemData.ItemDescription = null;
 
             var extraRespecCost = asset.GetOrDefault<FFortItemQuantityPair[]>("AdditionalRespecCosts")?.ToDictionary(
                     p => $"{p.ItemPrimaryAssetId.PrimaryAssetType.Name.Text}:{p.ItemPrimaryAssetId.PrimaryAssetName.Text}",
@@ -51,8 +58,75 @@ namespace BanjoBotAssets.Exporters.UObjects
                     StringComparer.OrdinalIgnoreCase
                 );
             itemData.AdditionalRespecCost = extraRespecCost?.Count == 0 ? null : extraRespecCost;
+            itemData.Legacy =
+                itemData.AssetPath?.Contains("/Alteration_v2/", StringComparison.OrdinalIgnoreCase) != true &&
+                itemData.AssetPath?.Contains("/Defenders/", StringComparison.OrdinalIgnoreCase) != true;
 
-            return Task.FromResult(true);
+            if (asset.TryGet("AlterationAbilitySet", out FSoftObjectPath abilitySetPath))
+            {
+                try
+                {
+                    var abilitySet = abilitySetPath.Load<UObject>();
+                    //get modifiers from ability
+                    var geaih = abilitySet.GetOrDefault<FGameplayEffectApplicationInfoHard[]>("GrantedGameplayEffects")?.FirstOrDefault();
+                    if(geaih is not null)
+                    {
+                        var level = geaih.Level;
+                        var ge = await geaih.GameplayEffect.LoadAsync<UBlueprintGeneratedClass>();
+                        var cdo = await ge.ClassDefaultObject.LoadAsync();
+                        if (cdo?.Template is not null)
+                        {
+                            var get = await cdo.Template.LoadAsync();
+                            if (get is not null)
+                            {
+                                var modifiers = get.GetOrDefault<FStructFallback[]>("Modifiers");
+                                itemData.Modifiers = [.. modifiers.Select(mod => {
+                                    var scalableFloat = mod.GetOrDefault<FStructFallback>("ModifierMagnitude")
+                                        ?.GetOrDefault<FScalableFloat>("ScalableFloatMagnitude");
+                                    //var curve = scalableFloat?.Curve.CurveTable?.FindCurve(scalableFloat.Curve.RowName);
+                                    //var operand = curve?.Eval(level) ?? 0;
+                                    var operand = scalableFloat?.GetScaledValue(time:level) ?? 0;
+                                    var mode = mod.GetOrDefault<EGameplayModOp>("ModifierOp");
+                                    if(mode==EGameplayModOp.Additive && operand==0)
+                                        return null;
+                                    if(mode==EGameplayModOp.Multiplicitive && operand==1)
+                                        return null;
+
+                                    return new AlterationModifer(){
+                                        TargetAttribute = mod.GetOrDefault<FStructFallback>("Attribute")?.GetOrDefault<string>("AttributeName") ?? "???",
+                                        OperatorMode = mode.GetText(),
+                                        Operand = operand,
+                                    };
+                                }).Where(m=>m is not null).Select(m=>m!).DistinctBy(m=>m.Group)];//todo: group by, then merge all conditions
+                                if (itemData.Modifiers.Length == 0)
+                                    itemData.Modifiers = null;
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            return true;
         }
+
+        internal enum EGameplayModOp : byte
+        {
+            [Description("Multiplicitive")]
+            Multiplicitive = 0, // Default
+            [Description("Additive")]
+            Additive = 1,
+        }
+
+    }
+
+    internal static class GameplayModOpHelper
+    {
+        public static string GetText(this AlterationExporter.EGameplayModOp op) => op switch
+        {
+            AlterationExporter.EGameplayModOp.Multiplicitive => "Multiplicitive",
+            AlterationExporter.EGameplayModOp.Additive => "Additive",
+            _ => $"Unknown ({(byte)op})"
+        };
     }
 }

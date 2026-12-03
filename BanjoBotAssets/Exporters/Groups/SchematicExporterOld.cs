@@ -431,7 +431,7 @@ namespace BanjoBotAssets.Exporters.Groups
 
                 if (craftingTable.TryGetValue(craftRow, out var recipe))
                 {
-                    itemData.CraftingCost = ConvertCraftingCost(recipe);
+                    //itemData.CraftingCost = ConvertCraftingCost(recipe);
                 }
             }
 

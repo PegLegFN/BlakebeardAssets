@@ -48,7 +48,7 @@ namespace BanjoBotAssets.Artifacts
                     continue;
                 }
 
-                recipe.ItemName = schematic.DisplayName ?? "";
+                recipe.ItemName = schematic.ItemName ?? "";
                 recipe.Type = schematic.Category ?? "";
                 recipe.Subtype = schematic.SubType ?? "";
                 recipe.Rarity = schematic.Rarity ?? "";
@@ -67,15 +67,15 @@ namespace BanjoBotAssets.Artifacts
 
                 // change ingredient IDs to display names
                 if (recipe.Ingredient1 != null && exportedAssets.NamedItems.TryGetValue(recipe.Ingredient1, out var item1))
-                    recipe.Ingredient1 = item1.DisplayName;
+                    recipe.Ingredient1 = item1.ItemName;
                 if (recipe.Ingredient2 != null && exportedAssets.NamedItems.TryGetValue(recipe.Ingredient2, out var item2))
-                    recipe.Ingredient2 = item2.DisplayName;
+                    recipe.Ingredient2 = item2.ItemName;
                 if (recipe.Ingredient3 != null && exportedAssets.NamedItems.TryGetValue(recipe.Ingredient3, out var item3))
-                    recipe.Ingredient3 = item3.DisplayName;
+                    recipe.Ingredient3 = item3.ItemName;
                 if (recipe.Ingredient4 != null && exportedAssets.NamedItems.TryGetValue(recipe.Ingredient4, out var item4))
-                    recipe.Ingredient4 = item4.DisplayName;
+                    recipe.Ingredient4 = item4.ItemName;
                 if (recipe.Ingredient5 != null && exportedAssets.NamedItems.TryGetValue(recipe.Ingredient5, out var item5))
-                    recipe.Ingredient5 = item5.DisplayName;
+                    recipe.Ingredient5 = item5.ItemName;
 
                 cancellationToken.ThrowIfCancellationRequested();
             }

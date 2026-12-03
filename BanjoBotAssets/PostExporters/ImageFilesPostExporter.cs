@@ -19,6 +19,7 @@ using BanjoBotAssets.Config;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse_Conversion.Textures;
 using CUE4Parse_Conversion.Textures.BC;
+using CUE4Parse_Conversion.Options;
 using Microsoft.Extensions.Options;
 
 namespace BanjoBotAssets.PostExporters

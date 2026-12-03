@@ -39,12 +39,7 @@ namespace BanjoBotAssets.Json
         public TrapStats? TrapStats { get; set; }
 
         [DisallowNull]
-        public Dictionary<string, int>? CraftingCost { get; set; }
-        [DisallowNull]
-        public string? CraftingResult { get; set; }
-        [DefaultValue(1)]
-        [JsonProperty(DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate)]
-        public int? CraftingAmount { get; set; }
+        public ItemRecipe? CraftingRecipe { get; set; }
 
         public ItemRecipe? AlternateTierUpRecipe { get; set; }
     }

@@ -26,6 +26,7 @@ namespace BanjoBotAssets.Json
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public Dictionary<string, int>? DismantleResults { get; set; }
         public TrapStats? TrapStats { get; set; }
+        public SortedDictionary<string, dynamic?>? RawTrapStats { get; set; }
     }
 
     /// <summary>

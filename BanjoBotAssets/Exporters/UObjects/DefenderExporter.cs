@@ -34,7 +34,7 @@ namespace BanjoBotAssets.Exporters.UObjects
             {
                 string[] splitCategory = category.Split('_');
                 itemData.SubType = $"{splitCategory[1]} {splitCategory[0]}";
-                itemData.DisplayName = asset.ItemName?.Text ?? $"{itemData.Rarity} {itemData.SubType}";
+                itemData.ItemName = asset.ItemName?.Text ?? $"{itemData.Rarity} {itemData.SubType}";
             }
 
             return Task.FromResult(true);

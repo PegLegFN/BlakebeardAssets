@@ -38,9 +38,9 @@ namespace BanjoBotAssets.PostExporters
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (i.CraftingCost != null)
+                if (i.CraftingRecipe?.Cost is { } cost)
                 {
-                    var ingredients = new Queue<KeyValuePair<string, int>>(i.CraftingCost);
+                    var ingredients = new Queue<KeyValuePair<string, int>>(cost);
 
                     var exportedRecipe = new ExportedRecipe { ItemName = $"{i.Type}:{i.Name}" };
 

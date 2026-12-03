@@ -35,7 +35,7 @@ namespace BanjoBotAssets.Exporters.UObjects
             //if (asset.GetOrDefault("Rarity", EFortRarity.Uncommon) is EFortRarity rarity)
             //    itemData.Rarity = rarity.GetNameText().Text;
             itemData.SubType = asset.bIsManager ? GetManagerJob(asset) : null;
-            itemData.DisplayName = asset.ItemName?.Text ?? MakeSurvivorDisplayName(asset);
+            itemData.ItemName = asset.ItemName?.Text ?? MakeSurvivorDisplayName(asset);
             itemData.Personality = asset.FixedPersonalityTag.GameplayTags is { Length: 1 }
                 ? asset.FixedPersonalityTag.GameplayTags[0].ToString().Split('.')[^1]
                 : null;

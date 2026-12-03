@@ -31,7 +31,7 @@ namespace BanjoBotAssets.Exporters.UObjects
         {
             Interlocked.Increment(ref assetsLoaded);
             var grantedAbilityKit = await asset.GetOrDefault<FSoftObjectPath>("GrantedAbilityKit").LoadAsync(provider);
-            teamPerkItemData.Description = await abilityDescription.GetForPerkAbilityKitAsync(grantedAbilityKit, this) ?? $"<{Resources.Field_NoDescription}>";
+            teamPerkItemData.ItemDescription = await abilityDescription.GetForPerkAbilityKitAsync(grantedAbilityKit, this) ?? $"<{Resources.Field_NoDescription}>";
 
             teamPerkItemData.CommanderRequirement = HeroExporter.GetHeroPerkRequirement(asset);
 

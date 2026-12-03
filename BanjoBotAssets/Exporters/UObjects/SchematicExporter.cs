@@ -147,8 +147,8 @@ namespace BanjoBotAssets.Exporters.UObjects
                 return false;
             }
 
-            itemData.DisplayName = craftingResultItem.ItemName?.Text ?? $"<{asset.Name}>";
-            itemData.Description = craftingResultItem.ItemDescription?.Text;
+            itemData.ItemName = craftingResultItem.ItemName?.Text ?? $"<{asset.Name}>";
+            itemData.ItemDescription = craftingResultItem.ItemDescription?.Text;
 
             if (craftingResultItem.Name?.StartsWith("WID_", StringComparison.OrdinalIgnoreCase) ?? false)
             {
@@ -161,7 +161,7 @@ namespace BanjoBotAssets.Exporters.UObjects
                     itemData.DisplayTier = craftingResultItem.GetOrDefault<EFortDisplayTier>("DisplayTier").ToString();
                     if (itemData.DisplayTier == "Handmade")
                         itemData.Tier = 0;
-                    if (itemData.DisplayName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
+                    if (itemData.ItemName == "Primal Stink Bow" && itemData.DisplayTier == "Shadowshard")
                         itemData.Tier = 4; // damn you epic with your typos and misclicks
                     //var intTrigger = craftingResultItem.GetOrDefault<sbyte>("TriggerType");
                     //itemData.TriggerType = ((EFortWeaponTriggerType)intTrigger).ToString();
@@ -255,9 +255,7 @@ namespace BanjoBotAssets.Exporters.UObjects
             if (craftingTable?.TryGetValue(craftingRowHandle.RowName.Text, out var craftingRecipe) ?? false)
             {
                 var craftingRecipeData = ConvertRecipe(craftingRecipe);
-                itemData.CraftingResult = craftingRecipeData.Result!;
-                itemData.CraftingAmount = craftingRecipeData.Amount;
-                itemData.CraftingCost = craftingRecipeData.Cost!;
+                itemData.CraftingRecipe = craftingRecipeData;
             }
 
             itemData.AlterationLoadoutRow = craftingResultItem.GetOrDefault<FName>("AlterationSlotsLoadoutRow").Text;
